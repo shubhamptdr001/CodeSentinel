@@ -8,16 +8,10 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // Proxy all /api requests to the backend during development.
-      // This avoids CORS issues in development and matches production routing.
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },
-  },
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
   },
 })

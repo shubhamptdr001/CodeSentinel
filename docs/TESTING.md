@@ -76,3 +76,9 @@ A benchmark dataset with known findings per language will be created in Phase 7 
 | Test file | What it covers |
 |---|---|
 | `tests/test_reviews_api.py` | End-to-end `POST /api/v1/review`, `GET /api/v1/reviews`, `GET /api/v1/reviews/{review_id}`, 404, 400/422, 413, partial/total failure semantics, ambiguous detection, isolated SQLite persistence |
+
+### Phase 6 coverage
+
+| Test file | What it covers |
+|---|---|
+| `src/test/App.test.tsx` | Header & API health badge, language options & empty state, review submission & findings rendering, error handling, clear code reset, history drawer & detail loading |

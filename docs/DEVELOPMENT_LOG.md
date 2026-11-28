@@ -272,3 +272,37 @@ None (uses existing Phase 1 dependencies).
 ### Dependencies added
 
 - `sqlalchemy==2.0.36` (installed in `backend/venv`)
+
+---
+
+## Phase 6 — Frontend
+
+**Date:** 2026-11-28
+**Status:** Complete
+
+### Scope
+
+- Define TypeScript review/finding interfaces (`frontend/src/types/review.ts`).
+- Extend Axios client (`frontend/src/services/api.ts`) with `submitReview`, `listReviews`, and `getReview`.
+- Implement dark developer-focused dashboard components:
+  - `Header` (`frontend/src/components/layout/Header.tsx`)
+  - `CodeEditorPanel` with Monaco Editor, language selector, filename hint, Review Code, and Clear Code (`frontend/src/components/editor/CodeEditorPanel.tsx`)
+  - `SeverityStatsBar` (`frontend/src/components/review/SeverityStatsBar.tsx`)
+  - `FindingCard` with clickable line jump and suggested code (`frontend/src/components/review/FindingCard.tsx`)
+  - `ReviewResultsPanel` with loading, error, empty, ambiguous-language, and findings views (`frontend/src/components/review/ReviewResultsPanel.tsx`)
+  - `HistoryDrawer` (`frontend/src/components/review/HistoryDrawer.tsx`)
+- Wire everything in `frontend/src/App.tsx` using real backend responses only.
+- Write Vitest + React Testing Library component tests (`frontend/src/test/App.test.tsx`).
+
+### Files created/modified
+
+- `frontend/src/types/review.ts`
+- `frontend/src/services/api.ts`
+- `frontend/src/components/layout/Header.tsx`
+- `frontend/src/components/editor/CodeEditorPanel.tsx`
+- `frontend/src/components/review/SeverityStatsBar.tsx`
+- `frontend/src/components/review/FindingCard.tsx`
+- `frontend/src/components/review/ReviewResultsPanel.tsx`
+- `frontend/src/components/review/HistoryDrawer.tsx`
+- `frontend/src/App.tsx`
+- `frontend/src/test/App.test.tsx`

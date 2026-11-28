@@ -69,5 +69,5 @@ See `docs/` for detailed architecture and API documentation.
 | 3 | Static analysis (Ruff, clang-tidy, PMD, ESLint) | ✅ Complete |
 | 4 | AI integration (Gemini) | ✅ Complete |
 | 5 | Review orchestration & persistence | ✅ Complete |
-| 6 | Frontend (Monaco editor, review UI) | 🔲 Pending |
+| 6 | Frontend (Monaco editor, review UI) | ✅ Complete |
 | 7 | Integration, benchmarks, quality | 🔲 Pending |
