@@ -1,14 +1,10 @@
-"""Finding schema — the atomic unit of a code review result.
-
-Every source of findings (static analysis or AI) must produce findings
-that conform to this schema before they enter the pipeline.
-"""
+"""Finding and evidence schemas for repository-scale code review."""
 from __future__ import annotations
 
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 
 class Severity(str, Enum):
@@ -23,62 +19,52 @@ class Category(str, Enum):
     BUG = "BUG"
     SECURITY = "SECURITY"
     PERFORMANCE = "PERFORMANCE"
-    QUALITY = "QUALITY"
+    ARCHITECTURE = "ARCHITECTURE"
     MAINTAINABILITY = "MAINTAINABILITY"
+    QUALITY = "QUALITY"
 
 
-class Source(str, Enum):
+class FindingSource(str, Enum):
     STATIC_ANALYSIS = "STATIC_ANALYSIS"
-    AI_ANALYSIS = "AI_ANALYSIS"
+    AI_INVESTIGATION = "AI_INVESTIGATION"
+    HYBRID = "HYBRID"
+
+
+class VerificationStatus(str, Enum):
+    VERIFIED = "verified"
+    UNVERIFIED = "unverified"
+    REJECTED = "rejected"
+
+
+class Evidence(BaseModel):
+    """Concrete source or static-tool evidence backing a finding."""
+
+    evidence_id: str = Field(..., min_length=1)
+    file_path: str = Field(..., min_length=1)
+    start_line: int = Field(..., ge=1)
+    end_line: int = Field(..., ge=1)
+    excerpt: str = Field(..., min_length=1)
+    source: FindingSource
 
 
 class Finding(BaseModel):
-    """A single finding from static analysis or AI review."""
+    """Validated code-review finding."""
 
+    finding_id: str = Field(..., min_length=1)
     title: str = Field(..., min_length=1, max_length=200)
     severity: Severity
     category: Category
-    line: Optional[int] = Field(
-        default=None,
-        ge=1,
-        description="1-based source line number. None if the finding is file-level.",
-    )
-    source: Source
-    description: str = Field(..., min_length=1)
+    confidence: float = Field(..., ge=0.0, le=1.0)
+    file_path: str = Field(..., min_length=1)
+    start_line: int = Field(..., ge=1)
+    end_line: int = Field(..., ge=1)
+    source: FindingSource
+    root_cause: str = Field(..., min_length=1)
+    impact: str = Field(..., min_length=1)
     suggestion: str = Field(..., min_length=1)
-    suggested_code: Optional[str] = Field(
-        default=None,
-        description="Optional replacement code snippet.",
-    )
-
-    @field_validator("title")
-    @classmethod
-    def title_not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("title must not be blank")
-        return v
-
-
-class SeverityStatistics(BaseModel):
-    """Counts of findings per severity level."""
-
-    total: int = 0
-    critical: int = 0
-    high: int = 0
-    medium: int = 0
-    low: int = 0
-    info: int = 0
-
-    @classmethod
-    def from_findings(cls, findings: list[Finding]) -> "SeverityStatistics":
-        counts: dict[str, int] = {s.value.lower(): 0 for s in Severity}
-        for f in findings:
-            counts[f.severity.value.lower()] += 1
-        return cls(
-            total=len(findings),
-            critical=counts["critical"],
-            high=counts["high"],
-            medium=counts["medium"],
-            low=counts["low"],
-            info=counts["info"],
-        )
+    suggested_diff: Optional[str] = None
+    suggested_code: Optional[str] = None
+    related_files: list[str] = Field(default_factory=list)
+    evidence: list[Evidence] = Field(default_factory=list)
+    verification_status: VerificationStatus = VerificationStatus.UNVERIFIED
+    patch_status: Optional[str] = None

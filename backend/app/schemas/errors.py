@@ -1,8 +1,13 @@
-"""Standard error response schema."""
+"""Standard error response schemas matching docs/API_CONTRACT.md."""
 from __future__ import annotations
 
 from pydantic import BaseModel
 
 
 class ErrorDetail(BaseModel):
-    detail: str
+    code: str
+    message: str
+
+
+class ErrorEnvelope(BaseModel):
+    error: ErrorDetail

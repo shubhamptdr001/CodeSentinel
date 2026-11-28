@@ -1,19 +1,17 @@
 /**
  * Axios client for CodeSentinel backend API.
- *
- * Base URL is intentionally left as relative '/api/v1' so that:
- * - In development, Vite's proxy forwards requests to http://127.0.0.1:8000
- * - In production, the reverse proxy routes them to the backend
+ * Base URL '/api' is proxied to http://127.0.0.1:8000 in development.
  */
 import axios from 'axios'
 import type {
-  ReviewRequest,
-  ReviewResponse,
-  ReviewSummary,
+  Finding,
+  ReviewFileContent,
+  ReviewFileItem,
+  ReviewStatusResponse,
 } from '../types/review'
 
 export const apiClient = axios.create({
-  baseURL: '/api/v1',
+  baseURL: '/api',
   timeout: 15_000,
   headers: {
     'Content-Type': 'application/json',
@@ -34,26 +32,60 @@ export async function fetchHealth(): Promise<HealthResponse> {
   return response.data
 }
 
-export async function submitReview(
-  payload: ReviewRequest,
-): Promise<ReviewResponse> {
-  const response = await apiClient.post<ReviewResponse>('/review', payload, {
-    timeout: 95_000,
-  })
+export async function createReview(
+  repositoryUrl: string,
+): Promise<{ review_id: string; status: string }> {
+  const response = await apiClient.post<{ review_id: string; status: string }>(
+    '/reviews',
+    { repository_url: repositoryUrl },
+  )
   return response.data
 }
 
-export async function listReviews(
-  limit = 20,
-  offset = 0,
-): Promise<ReviewSummary[]> {
-  const response = await apiClient.get<ReviewSummary[]>('/reviews', {
-    params: { limit, offset },
-  })
+export async function fetchReviewStatus(
+  reviewId: string,
+): Promise<ReviewStatusResponse> {
+  const response = await apiClient.get<ReviewStatusResponse>(
+    `/reviews/${reviewId}`,
+  )
   return response.data
 }
 
-export async function getReview(reviewId: string): Promise<ReviewResponse> {
-  const response = await apiClient.get<ReviewResponse>(`/reviews/${reviewId}`)
+export async function fetchReviewFindings(
+  reviewId: string,
+): Promise<{ review_id: string; findings: Finding[] }> {
+  const response = await apiClient.get<{ review_id: string; findings: Finding[] }>(
+    `/reviews/${reviewId}/findings`,
+  )
+  return response.data
+}
+
+export async function fetchReviewFiles(
+  reviewId: string,
+): Promise<{ review_id: string; files: ReviewFileItem[] }> {
+  const response = await apiClient.get<{
+    review_id: string
+    files: ReviewFileItem[]
+  }>(`/reviews/${reviewId}/files`)
+  return response.data
+}
+
+export async function fetchReviewFileContent(
+  reviewId: string,
+  path: string,
+): Promise<ReviewFileContent> {
+  const response = await apiClient.get<ReviewFileContent>(
+    `/reviews/${reviewId}/files/content`,
+    { params: { path } },
+  )
+  return response.data
+}
+
+export async function cancelReview(
+  reviewId: string,
+): Promise<{ review_id: string; status: string }> {
+  const response = await apiClient.post<{ review_id: string; status: string }>(
+    `/reviews/${reviewId}/cancel`,
+  )
   return response.data
 }

@@ -1,167 +1,122 @@
 # CodeSentinel
 
-**Multi-Language Autonomous Code Review Agent**
+**Autonomous Public GitHub Repository Code Review Agent**
+
+CodeSentinel is an evidence-first, repository-scale code review system that ingests a public GitHub repository URL, pins an immutable commit snapshot, constructs a cross-file symbol graph and hybrid RAG index, runs non-executing static analysis alongside bounded Gemini structured reasoning, verifies every finding and suggested patch against actual source files, and streams live progress and findings to a React + Monaco UI over Server-Sent Events (SSE).
 
 ---
 
-## What Is CodeSentinel?
+## Key Capabilities
 
-CodeSentinel is an AI-powered code review web application that analyzes source code across **Python**, **C++**, **Java**, and **JavaScript**. It combines deterministic static-analysis linters with structured **Google Gemini** review to surface bugs, security vulnerabilities, performance issues, and maintainability improvements in a clean, developer-focused dashboard.
-
----
-
-## What It Does & How It Works
-
-### What It Does
-- Accepts pasted source code via an interactive **Monaco Editor**.
-- Supports **manual language selection**, **filename extension hints**, and **automatic syntax-based language detection** (with mismatch validation when a selected language conflicts with the submitted code).
-- Runs **language-specific static analysis** alongside **AI-powered logical & security review**.
-- Returns a **standardized review report** with severity statistics (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`), categorized findings (`BUG`, `SECURITY`, `PERFORMANCE`, `QUALITY`, `MAINTAINABILITY`), exact source line references, actionable suggestions, and optional replacement code snippets.
-- Persists past reviews in **SQLite** so you can revisit review history at any time.
-
-### How It Works
-1. **Detection & Validation:** Validates input size (`MAX_SOURCE_BYTES`) and resolves the language via explicit selection, filename extension, or syntax heuristics. If an explicit selection strongly conflicts with the submitted code, it returns a clear error instead of running the wrong analyzer.
-2. **Static Analysis:** Dispatches the code to the language's registered `BaseAnalyzer` implementation (`Ruff` for Python, `Clang-Tidy` for C++, `PMD` for Java, `ESLint` for JavaScript) inside an isolated temporary directory with `shell=False` and strict timeouts—never executing submitted code.
-3. **AI Review:** Sends line-numbered source code (framed as untrusted data) to **Google Gemini** (`gemini-3.5-flash-lite` by default) with low-variance generation settings (`temperature=0.1`) and validates the structured JSON response with **Pydantic**.
-4. **Validation & Deduplication:** Clamps line references against the actual source line count and merges overlapping static and AI findings while preserving evidence from both sources.
-5. **Persistence & Display:** Saves the review to SQLite via SQLAlchemy and renders the summary, severity breakdown, and clickable line-jump cards in the React UI.
+- **Public GitHub Snapshot Pinning & SSRF Defense**
+  - Strictly accepts canonical `https://github.com/<owner>/<repo>` URLs and rejects private/loopback IPs, custom ports, embedded credentials, non-HTTPS schemes, and path traversal.
+  - Resolves the default branch and immutable commit SHA, then performs an isolated shallow checkout (`core.hooksPath=devnull`, `protocol.file.allow=never`, `submodule.recurse=false`, `shell=False`) with guaranteed temporary workspace cleanup.
+  - **Zero Repository Code Execution:** Never executes submitted repository code, build scripts, package managers, or test suites.
+- **Multi-Language Parsing & Cross-File Symbol Graph**
+  - Parses source files via Tree-sitter (`tree-sitter-language-pack`), Python AST, and lexical fallback into 1-based symbol spans, imports, call sites, and inheritance relationships (`IMPORTS`, `CALLS`, `INHERITS`, `TESTS`).
+- **Secret-Redacted Hybrid RAG**
+  - Masks API keys, tokens, private keys, and credential literals (`secret_redactor.py`) before chunking, embedding, indexing, or prompting.
+  - Combines **ChromaDB** vector similarity (with automatic batching and dimension-safe collection isolation), **SQLite FTS5** exact identifier search, and **CodeGraph** 1-hop cross-file expansion.
+- **Static Analysis & Bounded Autonomous Investigation**
+  - Runs trusted static analyzers (`PythonASTSecurityAnalyzer`, `ruff`) with fixed flags, timeouts, and output caps.
+  - Prioritizes high-risk and high-centrality files, wraps all repository code in `<untrusted_repository_code>` prompt-injection delimiters, and enforces strict JSON schema validation, `preconditions`, `counter_evidence`, and hard task/call/token/wall-time budgets.
+- **Evidence Verification & Disposable Patch Validation**
+  - Rejects findings with fabricated paths, out-of-range line spans, or source-mismatched excerpts; deduplicates overlapping static + AI findings into `HYBRID` findings.
+  - Validates suggested unified diffs on a **disposable temporary copy** (including Python AST syntax verification), never mutating the original checkout or GitHub.
+- **Live SSE Streaming & Monaco Source Navigation**
+  - Streams `review.stage`, `review.metadata`, `review.coverage`, `review.finding`, `review.warning`, and terminal events (`review.completed`, `review.failed`, `review.cancelled`) with SQLite persistence and `Last-Event-ID` replay.
+  - React + Tailwind + Monaco Editor UI with severity/language filters, finding detail view, coverage/limitations disclosure, and exact line-range navigation.
 
 ---
 
 ## Architecture
 
-```text
-React UI (Monaco Editor)
-        │
-        │  POST /api/v1/review
-        ▼
-FastAPI API Layer (Input & Size Validation)
-        │
-        ▼
-Language Detection & Mismatch Check
-        │
-        ▼
-Review Orchestrator
-   ├──► Analyzer Registry ──► Ruff (Python) / Clang-Tidy (C++) / PMD (Java) / ESLint (JS)
-   └──► AI Provider       ──► Gemini Provider (Structured JSON + Pydantic Validation)
-        │
-        ▼
-Finding Validator ──► Deduplicator ──► Severity Statistics
-        │
-        ▼
-SQLAlchemy / SQLite Persistence ──► Standardized JSON Response
+```mermaid
+flowchart LR
+    UI["React + Monaco UI (SSE)"] -->|POST /api/reviews| API["FastAPI Backend"]
+    API --> GH["GitHub Provider (Pinned Commit Checkout)"]
+    GH --> INV["Inventory & Coverage Tiers"]
+    INV --> PARSE["Tree-sitter / AST Parser & CodeGraph"]
+    PARSE --> RAG["Hybrid RAG (ChromaDB + SQLite FTS5)"]
+    INV --> SA["Static Analyzers (AST / Ruff)"]
+    RAG --> AI["Bounded Gemini Investigator"]
+    SA --> VAL["Evidence & Disposable Patch Validator"]
+    AI --> VAL
+    VAL --> DB["SQLite Persistence & EventBus"]
+    DB -->|GET /api/reviews/:id/events| UI
 ```
 
 ---
 
-## Tech Stack
+## Language Support Disclosure
 
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, Monaco Editor, Axios, Lucide React |
-| **Backend** | Python 3.13, FastAPI, Pydantic v2, SQLAlchemy, SQLite |
-| **Static Analysis** | Ruff (Python), Clang-Tidy (C++), PMD (Java), ESLint (JavaScript) |
-| **AI** | Google Gemini API (`google-genai` SDK) |
-| **Testing** | Pytest, Vitest, React Testing Library |
+| Tier | Languages | Capabilities |
+| :--- | :--- | :--- |
+| **Deep** | Python, JavaScript, TypeScript, Java, C++, C | Semantic symbol/import/call parsing, cross-file graph edges, semantic chunking, hybrid RAG, and (for Python) built-in AST security rules + Ruff integration. |
+| **Partial** | Go, Rust, C#, Ruby, PHP, Kotlin, Swift | Tree-sitter / lexical symbol extraction, cross-file import/call heuristics, hybrid RAG, and AI investigation. |
+| **Inventory Only** | JSON, YAML, TOML, Markdown, HTML, CSS, SQL, Shell, Dockerfile | Inventoried for repository coverage reporting and context; not deeply parsed for symbol graphs. |
 
 ---
 
-## Setup
+## API & SSE Contract
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/api/health` | `GET` | Service health and Python runtime check |
+| `/api/reviews` | `POST` | Submit `{ "repository_url": "https://github.com/owner/repo" }` (`202 Accepted`) |
+| `/api/reviews/{review_id}` | `GET` | Current review status, commit metadata, coverage, and warnings |
+| `/api/reviews/{review_id}/events` | `GET` | SSE stream (`review.stage`, `review.metadata`, `review.coverage`, `review.finding`, `review.warning`, terminal states) |
+| `/api/reviews/{review_id}/findings` | `GET` | Verified findings (supports `?severity=` and `?language=` filters) |
+| `/api/reviews/{review_id}/files` | `GET` | Indexed repository file inventory |
+| `/api/reviews/{review_id}/files/content` | `GET` | Safe redacted file content (`?path=<relative_path>`) |
+| `/api/reviews/{review_id}/cancel` | `POST` | Request cooperative cancellation |
+
+---
+
+## Local Setup
 
 ### Prerequisites
-- **Python** 3.13+
-- **Node.js** 22+ and **pnpm**
-- **Google Gemini API Key**
-- Optional CLI tools on `PATH` for full local static analysis: `clang-tidy` (C++), `pmd` (Java). `ruff` is installed in the backend virtual environment and `eslint` is included via frontend dependencies.
+- Python 3.11+ (tested on Python 3.13)
+- Node.js 18+ and npm
+- `git` CLI installed on `PATH`
+- Optional: a Google Gemini API key (`GEMINI_API_KEY`) for AI investigation and Gemini embeddings
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/shubhamptdr001/CodeSentinel.git
-cd CodeSentinel
-```
-
-### 2. Backend Setup
-
+### 1. Backend
 ```powershell
 cd backend
 python -m venv venv
-
-# Windows
-.\venv\Scripts\activate
-# macOS/Linux
-source venv/bin/activate
-
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env
+Copy-Item .env.example .env
+# Edit .env to set GEMINI_API_KEY (optional; without it, static analysis still runs and reviews complete as partial)
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Open `backend/.env` and add your Gemini API key:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Start the backend:
-
-```powershell
-uvicorn app.main:app --reload
-```
-
-- Backend API: `http://127.0.0.1:8000`
-- Health Check: `http://127.0.0.1:8000/api/v1/health`
-- API Docs: `http://127.0.0.1:8000/api/docs`
-
-### 3. Frontend Setup
-
-In a separate terminal:
-
+### 2. Frontend
 ```powershell
 cd frontend
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
-
-- Web App: `http://localhost:5173`
+Open **`http://localhost:5173`** in your browser.
 
 ---
 
-## Folder Structure
+## Verification & Quality Gates
 
-```text
-CodeSentinel/
-├── backend/
-│   ├── app/
-│   │   ├── ai/              # BaseAIProvider, GeminiAIProvider, review prompts
-│   │   ├── analyzers/       # BaseAnalyzer, registry, Python/C++/Java/JS analyzers
-│   │   ├── api/routes/      # Health and review REST endpoints
-│   │   ├── core/            # Environment configuration (pydantic-settings)
-│   │   ├── db/              # SQLAlchemy engine, session, declarative Base
-│   │   ├── detection/       # Extension & syntax-based language detector
-│   │   ├── models/          # SQLAlchemy ORM models
-│   │   ├── review/          # Orchestrator, finding validator, deduplicator
-│   │   ├── schemas/         # Pydantic request/response/finding schemas
-│   │   └── services/        # Review service & SQLite persistence
-│   ├── tests/               # Unit, integration, E2E, and benchmark tests
-│   ├── .env.example
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── components/      # Header, Monaco CodeEditorPanel, ReviewResultsPanel, FindingCard, HistoryDrawer
-│   │   ├── services/        # Axios API client
-│   │   ├── types/           # TypeScript interfaces
-│   │   └── test/            # Vitest + React Testing Library tests
-│   ├── package.json
-│   └── vite.config.ts
-└── docs/                    # Architecture, API contract, testing strategy
-```
+All checks pass locally:
+- **Backend Lint:** `.\venv\Scripts\ruff.exe check app tests` — 0 errors
+- **Backend Typecheck:** `.\venv\Scripts\mypy.exe app --ignore-missing-imports` — 0 errors across 52 source files
+- **Backend Tests:** `.\venv\Scripts\pytest.exe -v` — 61 passed (security controls, URL/SSRF validation, snapshot isolation, inventory caps, parsing/graph, hybrid RAG & secret redaction, static analyzers, LLM schema/budgets, evidence & disposable patch validation, API/SSE/cancel, and evaluation suite)
+- **Frontend Lint, Build & Tests:** `npm run lint`, `npm run build`, `npm run test:run` — all passed
 
 ---
 
-## Author & Links
+## Known Limitations
 
-- **Author:** Shubham Patidar (`shubhamptdr001`)
-- **GitHub Profile:** [github.com/shubhamptdr001](https://github.com/shubhamptdr001)
-- **Repository:** [github.com/shubhamptdr001/CodeSentinel](https://github.com/shubhamptdr001/CodeSentinel)
-- **Email:** [sp26619atidarnimcet@gmail.com](mailto:sp26619atidarnimcet@gmail.com)
+- **No perfect detection guarantee:** Static rules and LLM reasoning can miss runtime or domain-specific defects and are bounded by retrieved context and configured call/token budgets.
+- **Public GitHub repositories only:** Private repositories, SSH URLs, and non-GitHub hosts are rejected by design.
+- **No code execution:** Submitted repository code, build scripts, and tests are never executed.
+- **Language-specific static analyzers:** Built-in static analyzers currently target Python (`python_ast_rules`, `ruff`); other deep/partial languages rely on Tree-sitter/graph analysis and AI investigation.
+
+See [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md), [docs/SECURITY.md](docs/SECURITY.md), and [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) for full details.

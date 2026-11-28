@@ -1,6 +1,6 @@
 """Application configuration via pydantic-settings.
 
-Settings are loaded from environment variables and the backend/.env file.
+All settings load from environment variables or backend/.env.
 No secrets are hard-coded here.
 """
 from __future__ import annotations
@@ -23,22 +23,34 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_host: str = "127.0.0.1"
     app_port: int = 8000
+    log_level: str = "INFO"
 
-    # Database
+    # Persistence & local storage
     database_url: str = "sqlite:///./codesentinel.db"
+    chroma_persist_dir: str = "./.data/chroma"
+    temp_repository_root: str = "./.data/repos"
 
     # Gemini (backend only)
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_model: str = "gemini-2.5-flash"
+    embedding_model: str = "gemini-embedding-001"
 
     # CORS
     frontend_origin: str = "http://localhost:5173"
 
-    # Resource controls
-    max_source_bytes: int = 524_288          # 512 KiB
+    # Resource & investigation limits
+    max_repository_bytes: int = 500_000_000
+    max_file_bytes: int = 2_000_000
+    max_file_count: int = 20_000
+    max_total_source_bytes: int = 300_000_000
+    review_timeout_seconds: int = 1800
+    max_investigations: int = 100
+    max_retrieval_expansions: int = 2
+    max_llm_calls_per_finding: int = 3
+    max_concurrent_reviews: int = 1
     analyzer_timeout_seconds: int = 30
     ai_timeout_seconds: int = 60
-    max_analyzer_output_bytes: int = 1_048_576  # 1 MiB
+    max_analyzer_output_bytes: int = 1_048_576
 
 
 settings = Settings()

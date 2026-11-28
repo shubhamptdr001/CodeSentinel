@@ -1,75 +1,95 @@
-export type SupportedLanguage = 'python' | 'cpp' | 'java' | 'javascript'
-
-export type DetectionStatus = 'explicit' | 'detected' | 'ambiguous'
-
-export type ReviewStatus = 'complete' | 'partial' | 'failed'
-
-export type AnalyzerAvailability =
-  | 'ok'
-  | 'unavailable'
-  | 'timeout'
-  | 'error'
-  | 'skipped'
-
 export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO'
 
 export type Category =
   | 'BUG'
   | 'SECURITY'
   | 'PERFORMANCE'
-  | 'QUALITY'
+  | 'ARCHITECTURE'
   | 'MAINTAINABILITY'
+  | 'QUALITY'
 
-export type FindingSource = 'STATIC_ANALYSIS' | 'AI_ANALYSIS'
+export type FindingSource = 'STATIC_ANALYSIS' | 'AI_INVESTIGATION' | 'HYBRID'
+
+export interface Evidence {
+  evidence_id: string
+  file_path: string
+  start_line: number
+  end_line: number
+  excerpt: string
+  source: FindingSource
+}
 
 export interface Finding {
+  finding_id: string
   title: string
   severity: Severity
   category: Category
-  line: number | null
+  confidence: number
+  file_path: string
+  start_line: number
+  end_line: number
   source: FindingSource
-  description: string
+  root_cause: string
+  impact: string
   suggestion: string
-  suggested_code: string | null
+  suggested_diff?: string | null
+  suggested_code?: string | null
+  related_files: string[]
+  evidence: Evidence[]
+  verification_status: 'verified' | 'unverified' | 'rejected'
+  patch_status?: string | null
 }
 
-export interface SeverityStatistics {
-  total: number
-  critical: number
-  high: number
-  medium: number
-  low: number
-  info: number
+export interface ReviewMetadata {
+  owner: string
+  repo: string
+  default_branch: string
+  commit_sha: string
 }
 
-export interface AnalyzerStatus {
-  static: AnalyzerAvailability
-  ai: AnalyzerAvailability
+export interface ReviewCoverage {
+  indexed_files: number
+  skipped_files: number
+  skipped_reasons?: Array<{ path?: string; reason?: string }>
+  languages: Record<string, number>
+  analyzers_run: string[]
+  analyzers_skipped: string[]
+  limitations: string[]
 }
 
-export interface ReviewRequest {
-  source_code: string
-  language?: SupportedLanguage | null
-  filename?: string | null
+export interface StageUpdate {
+  stage: string
+  message: string
+  progress: number
 }
 
-export interface ReviewResponse {
+export interface ReviewFileItem {
+  relative_path: string
+  language: string
+  coverage_tier: string
+  size_bytes: number
+  line_count: number
+}
+
+export interface ReviewFileContent {
   review_id: string
-  language: string | null
-  detection_status: DetectionStatus
-  detection_confidence: number
-  status: ReviewStatus
-  summary: string
-  statistics: SeverityStatistics
-  findings: Finding[]
-  analyzer_status: AnalyzerStatus
-  created_at: string
+  file_path: string
+  language: string
+  line_count: number
+  content: string
 }
 
-export interface ReviewSummary {
+export interface ReviewStatusResponse {
   review_id: string
-  language: string | null
-  status: ReviewStatus
-  total_findings: number
-  created_at: string
+  repository_url: string
+  owner: string
+  repo: string
+  default_branch: string
+  commit_sha: string
+  status: string
+  current_stage: string
+  progress: number
+  coverage: ReviewCoverage | Record<string, never>
+  warnings: string[]
+  error: { code: string; message: string } | null
 }

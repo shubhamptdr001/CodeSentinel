@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
@@ -30,9 +30,14 @@ SessionLocal = sessionmaker(
 
 
 def init_db() -> None:
-    """Create database tables if they do not exist."""
-    # Ensure ORM models are imported before create_all
-    import app.models.review  # noqa: F401
+    """Create database tables if they do not exist, replacing legacy schema if needed."""
+    import app.db.models  # noqa: F401
+
+    inspector = inspect(engine)
+    if inspector.has_table("reviews"):
+        cols = {c["name"] for c in inspector.get_columns("reviews")}
+        if "repository_url" not in cols:
+            Base.metadata.drop_all(bind=engine)
 
     Base.metadata.create_all(bind=engine)
 

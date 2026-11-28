@@ -9,6 +9,8 @@ dist/
 build/
 .eggs/
 *.egg
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 backend/venv/
@@ -20,9 +22,11 @@ venv/
 .env
 backend/.env
 
-# SQLite databases
+# Local data, SQLite databases, Chroma, temp checkouts
 *.db
 *.sqlite3
+.data/
+backend/.data/
 
 # Node
 node_modules/
