@@ -27,6 +27,10 @@ from app.schemas.review import DetectionStatus, SupportedLanguage
 
 # Minimum confidence score to report DETECTED instead of AMBIGUOUS.
 AMBIGUITY_THRESHOLD = 0.60
+# Raw signal weight at which syntax confidence reaches 1.0.
+_STRONG_SIGNAL_TARGET = 6.0
+# Minimum lead over the second-highest scoring language.
+_MIN_MARGIN = 0.15
 
 # Map file extensions to language identifiers.
 _EXTENSION_MAP: dict[str, SupportedLanguage] = {
@@ -181,28 +185,26 @@ def _extract_extension(filename: str) -> str:
 def _score_language(
     source: str,
     signals: list[tuple[re.Pattern, float]],
-    max_score: float,
 ) -> float:
     """Return normalised [0, 1] score for a language given its signal patterns."""
-    if max_score == 0:
-        return 0.0
     raw = sum(w for pat, w in signals if pat.search(source))
-    return min(raw / max_score, 1.0)
+    return min(raw / _STRONG_SIGNAL_TARGET, 1.0)
 
 
 def _detect_by_syntax(source_code: str) -> DetectionResult:
     """Score each language using its heuristic patterns and pick the winner."""
     scores: dict[SupportedLanguage, float] = {
-        SupportedLanguage.PYTHON: _score_language(source_code, _PYTHON_SIGNALS, _PYTHON_MAX),
-        SupportedLanguage.CPP: _score_language(source_code, _CPP_SIGNALS, _CPP_MAX),
-        SupportedLanguage.JAVA: _score_language(source_code, _JAVA_SIGNALS, _JAVA_MAX),
-        SupportedLanguage.JAVASCRIPT: _score_language(source_code, _JS_SIGNALS, _JS_MAX),
+        SupportedLanguage.PYTHON: _score_language(source_code, _PYTHON_SIGNALS),
+        SupportedLanguage.CPP: _score_language(source_code, _CPP_SIGNALS),
+        SupportedLanguage.JAVA: _score_language(source_code, _JAVA_SIGNALS),
+        SupportedLanguage.JAVASCRIPT: _score_language(source_code, _JS_SIGNALS),
     }
 
-    best_lang = max(scores, key=lambda k: scores[k])
-    best_score = scores[best_lang]
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    best_lang, best_score = ranked[0]
+    second_score = ranked[1][1]
 
-    if best_score < AMBIGUITY_THRESHOLD:
+    if best_score < AMBIGUITY_THRESHOLD or (best_score - second_score) < _MIN_MARGIN:
         return DetectionResult(
             language=None,
             status=DetectionStatus.AMBIGUOUS,

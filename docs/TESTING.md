@@ -82,3 +82,10 @@ A benchmark dataset with known findings per language will be created in Phase 7 
 | Test file | What it covers |
 |---|---|
 | `src/test/App.test.tsx` | Header & API health badge, language options & empty state, review submission & findings rendering, error handling, clear code reset, history drawer & detail loading |
+
+### Phase 7 coverage
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_benchmark.py` | 8-case 4-language benchmark evaluating precision (1.0), recall (1.0), false positives (0), and line accuracy (1.0) |
+| `tests/test_four_languages_e2e.py` | Auto-detection + full review pipeline for Python, JavaScript, C++, and Java |

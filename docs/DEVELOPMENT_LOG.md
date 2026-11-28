@@ -306,3 +306,30 @@ None (uses existing Phase 1 dependencies).
 - `frontend/src/components/review/HistoryDrawer.tsx`
 - `frontend/src/App.tsx`
 - `frontend/src/test/App.test.tsx`
+
+---
+
+## Phase 7 — Integration and Quality
+
+**Date:** 2026-11-28
+**Status:** Complete
+
+### Scope
+
+- Create 4-language benchmark dataset (`backend/tests/fixtures/benchmark_dataset.py`) and evaluator (`backend/tests/test_benchmark.py`) measuring precision, recall, false positives, and line accuracy.
+- Create 4-language end-to-end integration tests (`backend/tests/test_four_languages_e2e.py`).
+- Tune `language_detector.py` syntax scoring (`_STRONG_SIGNAL_TARGET = 6.0`, `_MIN_MARGIN = 0.15`) so concise 3–4 line snippets auto-detect reliably while ambiguous snippets still return `AMBIGUOUS`.
+- Perform security audit across backend & frontend.
+- Run complete backend and frontend test suites, linters, and production build.
+- Finalize `README.md` and `docs/`.
+
+### Files created/modified
+
+- `backend/app/detection/language_detector.py`
+- `backend/tests/fixtures/__init__.py`
+- `backend/tests/fixtures/benchmark_dataset.py`
+- `backend/tests/test_benchmark.py`
+- `backend/tests/test_four_languages_e2e.py`
+- `docs/DEVELOPMENT_LOG.md`
+- `docs/TESTING.md`
+- `README.md`
