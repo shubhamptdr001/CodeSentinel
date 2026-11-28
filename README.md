@@ -111,12 +111,3 @@ All checks pass locally:
 - **Frontend Lint, Build & Tests:** `npm run lint`, `npm run build`, `npm run test:run` — all passed
 
 ---
-
-## Known Limitations
-
-- **No perfect detection guarantee:** Static rules and LLM reasoning can miss runtime or domain-specific defects and are bounded by retrieved context and configured call/token budgets.
-- **Public GitHub repositories only:** Private repositories, SSH URLs, and non-GitHub hosts are rejected by design.
-- **No code execution:** Submitted repository code, build scripts, and tests are never executed.
-- **Language-specific static analyzers:** Built-in static analyzers cover Python (`python_ast_rules`, `ruff`), JavaScript/TypeScript (`js_ts_security_rules`), and Java/C/C++/Go/Rust (`multilang_security_rules`); other partial/inventory-only languages rely on Tree-sitter/graph analysis and AI investigation.
-
-See [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md), [docs/SECURITY.md](docs/SECURITY.md), and [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) for full details.
