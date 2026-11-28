@@ -204,3 +204,18 @@ class TestAnalyzerRegistry:
         registry.register(a1)
         registry.register(a2)
         assert registry.get(SupportedLanguage.PYTHON) is a2
+
+
+    def test_language_mismatch_returns_error(self):
+        from app.analyzers.cpp_analyzer import CppAnalyzer
+
+        analyzer = CppAnalyzer()
+        python_code = (
+            "from __future__ import annotations\n"
+            "import os\n"
+            "def main() -> None:\n"
+            "    print(os.getcwd())\n"
+        )
+        result = analyzer.analyze(python_code)
+        assert result.availability == AnalyzerAvailability.ERROR
+        assert "python" in (result.error_message or "").lower()

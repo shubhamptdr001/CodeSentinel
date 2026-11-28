@@ -216,3 +216,19 @@ class TestReviewEndToEnd:
             json={"source_code": oversized, "language": SupportedLanguage.PYTHON.value},
         )
         assert resp.status_code == 413
+
+    def test_explicit_language_mismatch_returns_400(self, isolated_client):
+        client = isolated_client(_SuccessAIProvider())
+        python_code = (
+            "from __future__ import annotations\n"
+            "import os\n"
+            "def compute(x: int) -> int:\n"
+            "    return x * 2\n"
+        )
+        resp = client.post(
+            "/api/v1/review",
+            json={"source_code": python_code, "language": "cpp"},
+        )
+        assert resp.status_code == 400
+        assert "python" in resp.json()["detail"].lower()
+        assert "cpp" in resp.json()["detail"].lower()

@@ -216,3 +216,20 @@ def _detect_by_syntax(source_code: str) -> DetectionResult:
         status=DetectionStatus.DETECTED,
         confidence=best_score,
     )
+
+
+def check_language_mismatch(
+    source_code: str,
+    selected_language: SupportedLanguage,
+) -> Optional[SupportedLanguage]:
+    """Return the detected language if *source_code* clearly belongs to a
+    different language than *selected_language*, otherwise return None.
+    """
+    detected = _detect_by_syntax(source_code)
+    if (
+        detected.status == DetectionStatus.DETECTED
+        and detected.language is not None
+        and detected.language != selected_language
+    ):
+        return detected.language
+    return None

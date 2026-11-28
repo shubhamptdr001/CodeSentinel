@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.review.orchestrator import EmptySourceError, SourceTooLargeError
+from app.review.orchestrator import EmptySourceError, LanguageMismatchError, SourceTooLargeError
 from app.schemas.errors import ErrorDetail
 from app.schemas.review import ReviewRequest, ReviewResponse, ReviewSummary
 from app.services.review_service import ReviewService
@@ -47,7 +47,7 @@ async def create_review(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
             detail=str(exc),
         ) from exc
-    except EmptySourceError as exc:
+    except (EmptySourceError, LanguageMismatchError) as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),

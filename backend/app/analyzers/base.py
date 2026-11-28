@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Optional
 
 from app.core.config import settings
+from app.detection.language_detector import check_language_mismatch
 from app.schemas.finding import Finding
 from app.schemas.review import AnalyzerAvailability, SupportedLanguage
 
@@ -160,6 +161,12 @@ class BaseAnalyzer(abc.ABC):
             return (
                 f"Source code exceeds maximum size "
                 f"({settings.max_source_bytes} bytes)."
+            )
+        mismatch = check_language_mismatch(source_code, self.language)
+        if mismatch is not None:
+            return (
+                f"Input does not appear to be {self.language.value} code "
+                f"(detected {mismatch.value})."
             )
         return None
 

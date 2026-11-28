@@ -20,7 +20,7 @@ from app.ai.base import (
 from app.ai.gemini_provider import GeminiAIProvider
 from app.analyzers import registry
 from app.core.config import settings
-from app.detection.language_detector import detect_language
+from app.detection.language_detector import check_language_mismatch, detect_language
 from app.review.deduplicator import deduplicate_findings
 from app.review.finding_validator import validate_findings
 from app.schemas.finding import Finding, SeverityStatistics
@@ -44,6 +44,10 @@ class EmptySourceError(ValueError):
     """Raised when submitted source code is empty or whitespace-only."""
 
 
+class LanguageMismatchError(ValueError):
+    """Raised when explicitly selected language conflicts with submitted code."""
+
+
 class ReviewOrchestrator:
     """Runs the full code review pipeline for a single ReviewRequest."""
 
@@ -63,7 +67,16 @@ class ReviewOrchestrator:
                 f"({settings.max_source_bytes} bytes)."
             )
 
-        # 1. Language detection
+        # 1. Language detection & mismatch check
+        if request.language is not None:
+            mismatch = check_language_mismatch(source_code, request.language)
+            if mismatch is not None:
+                raise LanguageMismatchError(
+                    f"Selected language is '{request.language.value}', but the "
+                    f"submitted code appears to be '{mismatch.value}'. "
+                    f"Please select '{mismatch.value}' or use Auto-detect."
+                )
+
         detection = detect_language(
             source_code,
             explicit_language=request.language,
