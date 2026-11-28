@@ -67,7 +67,7 @@ See `docs/` for detailed architecture and API documentation.
 | 1 | Project setup & health endpoint | ✅ Complete |
 | 2 | Backend foundation (schemas, detection, registry) | ✅ Complete |
 | 3 | Static analysis (Ruff, clang-tidy, PMD, ESLint) | ✅ Complete |
-| 4 | AI integration (Gemini) | 🔲 Pending |
+| 4 | AI integration (Gemini) | ✅ Complete |
 | 5 | Review orchestration & persistence | 🔲 Pending |
 | 6 | Frontend (Monaco editor, review UI) | 🔲 Pending |
 | 7 | Integration, benchmarks, quality | 🔲 Pending |

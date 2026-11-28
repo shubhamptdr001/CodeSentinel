@@ -195,3 +195,43 @@ None (uses existing Phase 1 dependencies).
 ### Known limitations
 
 - `ruff` (v0.8.4) and `eslint` (v9.39.5 via `frontend/node_modules/.bin`) are installed and tested live; `clang-tidy` and `pmd` are not installed on the local machine, so their tests use mocked subprocess outputs and real missing-tool fallback behavior.
+
+---
+
+## Phase 4 — AI Integration
+
+**Date:** 2026-11-28
+**Status:** Complete
+
+### Scope
+
+- Implement `BaseAIProvider` interface and typed exceptions (`AIProviderError`, `AIUnavailableError`, `AITimeoutError`, `AIInvalidOutputError`) in `backend/app/ai/base.py`.
+- Implement language-aware prompt builder (`backend/app/ai/prompts/review_prompt.py`) with line-numbered source formatting and untrusted-data system instructions.
+- Implement `GeminiAIProvider` (`backend/app/ai/gemini_provider.py`) using `google-genai`, low-variance `temperature=0.1`, structured JSON output schema, timeout enforcement, and Pydantic validation.
+- Implement finding validation (`backend/app/review/finding_validator.py`) and deduplication (`backend/app/review/deduplicator.py`).
+- Write deterministic mocked unit tests for all AI, validation, and deduplication failure/success scenarios.
+
+### Files created/modified
+
+- `backend/app/ai/__init__.py`
+- `backend/app/ai/base.py`
+- `backend/app/ai/gemini_provider.py`
+- `backend/app/ai/prompts/__init__.py`
+- `backend/app/ai/prompts/review_prompt.py`
+- `backend/app/review/__init__.py`
+- `backend/app/review/finding_validator.py`
+- `backend/app/review/deduplicator.py`
+- `backend/requirements.txt` (added `google-genai==1.5.0`)
+- `backend/tests/test_ai_provider.py`
+- `backend/tests/test_finding_validator.py`
+- `backend/tests/test_deduplicator.py`
+
+### Dependencies added
+
+- `google-genai==1.5.0` (installed in `backend/venv`)
+
+### Security considerations
+
+- System instruction explicitly treats submitted source code, comments, and strings as untrusted data.
+- `GEMINI_API_KEY` is never logged or included in exception messages.
+- Malformed or schema-invalid AI responses raise `AIInvalidOutputError` instead of being silently accepted.

@@ -62,3 +62,11 @@ A benchmark dataset with known findings per language will be created in Phase 7 
 | `tests/test_cpp_analyzer.py` | Mocked clang-tidy (clean, warnings/errors/notes, missing tool, malformed output, timeout) |
 | `tests/test_java_analyzer.py` | Mocked PMD (class filename, clean, violations, missing tool, malformed JSON, timeout) |
 | `tests/test_javascript_analyzer.py` | Real ESLint execution (clean, eval/undef, syntax error) + mocked missing tool, malformed JSON, timeout |
+
+### Phase 4 coverage
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_ai_provider.py` | Prompt builder, untrusted-data framing, mocked Gemini valid JSON, invalid JSON, schema errors, missing key, API failure, timeout |
+| `tests/test_finding_validator.py` | Line range validation (`1..N`), out-of-range normalization to `None`, whitespace stripping |
+| `tests/test_deduplicator.py` | Static+AI overlap merging preserving evidence, distinct findings preserved, severity/line sorting |
