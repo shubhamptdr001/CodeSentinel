@@ -18,7 +18,7 @@ CodeSentinel is an evidence-first, repository-scale code review system that inge
   - Masks API keys, tokens, private keys, and credential literals (`secret_redactor.py`) before chunking, embedding, indexing, or prompting.
   - Combines **ChromaDB** vector similarity (with automatic batching and dimension-safe collection isolation), **SQLite FTS5** exact identifier search, and **CodeGraph** 1-hop cross-file expansion.
 - **Static Analysis & Bounded Autonomous Investigation**
-  - Runs trusted static analyzers (`PythonASTSecurityAnalyzer`, `ruff`) with fixed flags, timeouts, and output caps.
+  - Runs trusted built-in static analyzers across Python (`python_ast_rules`, `ruff`), JavaScript/TypeScript (`js_ts_security_rules`), and Java/C/C++/Go/Rust (`multilang_security_rules`) with fixed flags, timeouts, and output caps.
   - Prioritizes high-risk and high-centrality files, wraps all repository code in `<untrusted_repository_code>` prompt-injection delimiters, and enforces strict JSON schema validation, `preconditions`, `counter_evidence`, and hard task/call/token/wall-time budgets.
 - **Evidence Verification & Disposable Patch Validation**
   - Rejects findings with fabricated paths, out-of-range line spans, or source-mismatched excerpts; deduplicates overlapping static + AI findings into `HYBRID` findings.
@@ -52,8 +52,8 @@ flowchart LR
 
 | Tier | Languages | Capabilities |
 | :--- | :--- | :--- |
-| **Deep** | Python, JavaScript, TypeScript, Java, C++, C | Semantic symbol/import/call parsing, cross-file graph edges, semantic chunking, hybrid RAG, and (for Python) built-in AST security rules + Ruff integration. |
-| **Partial** | Go, Rust, C#, Ruby, PHP, Kotlin, Swift | Tree-sitter / lexical symbol extraction, cross-file import/call heuristics, hybrid RAG, and AI investigation. |
+| **Deep** | Python, JavaScript, TypeScript, Java, C++, C | Semantic symbol/import/call parsing, cross-file graph edges, semantic chunking, hybrid RAG, and built-in static security/reliability analyzers (`python_ast_rules`, `ruff`, `js_ts_security_rules`, `multilang_security_rules`). |
+| **Partial** | Go, Rust, C#, Ruby, PHP, Kotlin, Swift | Tree-sitter / lexical symbol extraction, cross-file import/call heuristics, hybrid RAG, multi-language static security rules (Go/Rust), and AI investigation. |
 | **Inventory Only** | JSON, YAML, TOML, Markdown, HTML, CSS, SQL, Shell, Dockerfile | Inventoried for repository coverage reporting and context; not deeply parsed for symbol graphs. |
 
 ---
@@ -117,6 +117,6 @@ All checks pass locally:
 - **No perfect detection guarantee:** Static rules and LLM reasoning can miss runtime or domain-specific defects and are bounded by retrieved context and configured call/token budgets.
 - **Public GitHub repositories only:** Private repositories, SSH URLs, and non-GitHub hosts are rejected by design.
 - **No code execution:** Submitted repository code, build scripts, and tests are never executed.
-- **Language-specific static analyzers:** Built-in static analyzers currently target Python (`python_ast_rules`, `ruff`); other deep/partial languages rely on Tree-sitter/graph analysis and AI investigation.
+- **Language-specific static analyzers:** Built-in static analyzers cover Python (`python_ast_rules`, `ruff`), JavaScript/TypeScript (`js_ts_security_rules`), and Java/C/C++/Go/Rust (`multilang_security_rules`); other partial/inventory-only languages rely on Tree-sitter/graph analysis and AI investigation.
 
 See [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md), [docs/SECURITY.md](docs/SECURITY.md), and [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) for full details.

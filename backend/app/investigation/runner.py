@@ -106,7 +106,7 @@ class AutonomousInvestigator:
                 task.query,
                 seed_file=task.file_path,
                 seed_symbols=task.seed_symbols,
-                top_k=6,
+                top_k=8,
             )
             if not chunks:
                 continue

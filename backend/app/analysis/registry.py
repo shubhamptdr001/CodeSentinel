@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from app.analysis.js_ts_analyzer import JSTSStaticAnalyzer
+from app.analysis.multilang_analyzer import MultiLangStaticAnalyzer
 from app.analysis.python_ast_analyzer import PythonASTSecurityAnalyzer
 from app.analysis.ruff_adapter import RuffAnalyzerAdapter
 from app.core.interfaces import AnalyzerAdapter
@@ -32,6 +34,8 @@ class AnalyzerRegistry:
             if adapters is not None
             else [
                 PythonASTSecurityAnalyzer(),
+                JSTSStaticAnalyzer(),
+                MultiLangStaticAnalyzer(),
                 RuffAnalyzerAdapter(),
             ]
         )
