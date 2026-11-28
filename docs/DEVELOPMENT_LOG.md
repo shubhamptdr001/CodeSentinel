@@ -235,3 +235,40 @@ None (uses existing Phase 1 dependencies).
 - System instruction explicitly treats submitted source code, comments, and strings as untrusted data.
 - `GEMINI_API_KEY` is never logged or included in exception messages.
 - Malformed or schema-invalid AI responses raise `AIInvalidOutputError` instead of being silently accepted.
+
+---
+
+## Phase 5 — Review Orchestration and Persistence
+
+**Date:** 2026-11-28
+**Status:** Complete
+
+### Scope
+
+- Configure SQLAlchemy engine, session factory, and startup table initialization (`backend/app/db/base.py`, `backend/app/db/session.py`).
+- Define `ReviewRecord` ORM model (`backend/app/models/review.py`) separate from Pydantic API schemas.
+- Implement `ReviewOrchestrator` (`backend/app/review/orchestrator.py`) coordinating detection, static analysis, AI review, validation, deduplication, statistics, and partial/total failure semantics.
+- Implement `ReviewService` (`backend/app/services/review_service.py`) for review creation, listing, and retrieval.
+- Implement `POST /api/v1/review`, `GET /api/v1/reviews`, and `GET /api/v1/reviews/{review_id}` (`backend/app/api/routes/reviews.py`) and mount in `backend/app/main.py`.
+- Resolve `backend/.env` path relative to `config.py` so settings load regardless of working directory.
+- Write end-to-end backend tests (`backend/tests/test_reviews_api.py`).
+
+### Files created/modified
+
+- `backend/app/core/config.py`
+- `backend/app/db/__init__.py`
+- `backend/app/db/base.py`
+- `backend/app/db/session.py`
+- `backend/app/models/__init__.py`
+- `backend/app/models/review.py`
+- `backend/app/review/orchestrator.py`
+- `backend/app/services/__init__.py`
+- `backend/app/services/review_service.py`
+- `backend/app/api/routes/reviews.py`
+- `backend/app/main.py`
+- `backend/requirements.txt` (added `sqlalchemy==2.0.36`)
+- `backend/tests/test_reviews_api.py`
+
+### Dependencies added
+
+- `sqlalchemy==2.0.36` (installed in `backend/venv`)

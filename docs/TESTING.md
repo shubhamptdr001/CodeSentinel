@@ -70,3 +70,9 @@ A benchmark dataset with known findings per language will be created in Phase 7 
 | `tests/test_ai_provider.py` | Prompt builder, untrusted-data framing, mocked Gemini valid JSON, invalid JSON, schema errors, missing key, API failure, timeout |
 | `tests/test_finding_validator.py` | Line range validation (`1..N`), out-of-range normalization to `None`, whitespace stripping |
 | `tests/test_deduplicator.py` | Static+AI overlap merging preserving evidence, distinct findings preserved, severity/line sorting |
+
+### Phase 5 coverage
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_reviews_api.py` | End-to-end `POST /api/v1/review`, `GET /api/v1/reviews`, `GET /api/v1/reviews/{review_id}`, 404, 400/422, 413, partial/total failure semantics, ambiguous detection, isolated SQLite persistence |
