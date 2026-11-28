@@ -45,3 +45,11 @@
 ## Benchmark dataset (Phase 7)
 
 A benchmark dataset with known findings per language will be created in Phase 7 to evaluate precision, recall, false positives, and line accuracy.
+
+### Phase 2 coverage
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_schemas.py` | Finding validation, SeverityStatistics counts, ReviewRequest constraints |
+| `tests/test_language_detection.py` | Explicit selection, extension mapping, syntax heuristics, ambiguous input |
+| `tests/test_analyzers.py` | BaseAnalyzer validation, availability, timeout, line clamping, registry |

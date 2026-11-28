@@ -107,4 +107,49 @@ react ^18.3.1, react-dom ^18.3.1,
 
 ### Test/build results
 
-*(Updated after tests run)*
+- Backend `pytest`: 7 passed in 1.04s
+- Frontend `vitest run`: 4 passed in 7.80s
+- Frontend `tsc --noEmit`: 0 errors
+
+---
+
+## Phase 2 — Backend Foundation
+
+**Date:** 2026-11-28
+**Status:** Complete
+
+### Scope
+
+- Define Pydantic schemas (`Finding`, `SeverityStatistics`, `ReviewRequest`, `ReviewResponse`, `ReviewSummary`, `ErrorDetail`, enums).
+- Implement language detection (`explicit` -> `filename` extension -> `syntax` heuristics -> `ambiguous` below `0.60` threshold).
+- Implement `BaseAnalyzer` abstract interface with input validation, availability check, controlled temp directory, `shell=False` subprocess execution, timeout handling, output size bounding, and line clamping.
+- Implement analyzer registry (`register`, `get`, `available_languages`, `is_registered`).
+- Write unit tests for schemas, language detection, base analyzer, and registry.
+
+### Files created
+
+- `backend/app/schemas/__init__.py`
+- `backend/app/schemas/finding.py`
+- `backend/app/schemas/review.py`
+- `backend/app/schemas/errors.py`
+- `backend/app/detection/__init__.py`
+- `backend/app/detection/language_detector.py`
+- `backend/app/analyzers/__init__.py`
+- `backend/app/analyzers/base.py`
+- `backend/app/analyzers/registry.py`
+- `backend/tests/test_schemas.py`
+- `backend/tests/test_language_detection.py`
+- `backend/tests/test_analyzers.py`
+
+### Dependencies added
+
+None (uses existing Phase 1 dependencies).
+
+### Security considerations
+
+- Language detection uses regex/string heuristics only; never executes or imports submitted code.
+- `BaseAnalyzer` enforces `shell=False`, `TemporaryDirectory` cleanup, `MAX_SOURCE_BYTES`, `ANALYZER_TIMEOUT_SECONDS`, and `MAX_ANALYZER_OUTPUT_BYTES`.
+
+### Test/build results
+
+- Backend `pytest`: 66 passed in 1.95s (7 health + 19 schema + 23 language detection + 17 analyzer/registry tests)
