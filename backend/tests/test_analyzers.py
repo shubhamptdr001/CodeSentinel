@@ -7,12 +7,10 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import Optional
 from unittest.mock import MagicMock, patch
 
-import pytest
 
-from app.analyzers.base import AnalyzerResult, AvailabilityResult, BaseAnalyzer
+from app.analyzers.base import BaseAnalyzer
 from app.analyzers import registry
 from app.schemas.finding import Category, Finding, Severity, Source
 from app.schemas.review import AnalyzerAvailability, SupportedLanguage
@@ -186,7 +184,6 @@ class TestAnalyzerRegistry:
         # Only valid if JAVA isn't registered in this isolated test
         # We ensure it isn't by checking the restored state doesn't include it
         # (clean registry from teardown/setup)
-        from app.analyzers import registry as reg
         if SupportedLanguage.JAVA not in self._orig:
             assert result is None
 

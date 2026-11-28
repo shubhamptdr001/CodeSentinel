@@ -12,11 +12,7 @@ from app.schemas.finding import (
     Source,
 )
 from app.schemas.review import (
-    AnalyzerStatus,
-    DetectionStatus,
     ReviewRequest,
-    ReviewResponse,
-    ReviewStatus,
     SupportedLanguage,
 )
 

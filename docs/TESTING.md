@@ -53,3 +53,12 @@ A benchmark dataset with known findings per language will be created in Phase 7 
 | `tests/test_schemas.py` | Finding validation, SeverityStatistics counts, ReviewRequest constraints |
 | `tests/test_language_detection.py` | Explicit selection, extension mapping, syntax heuristics, ambiguous input |
 | `tests/test_analyzers.py` | BaseAnalyzer validation, availability, timeout, line clamping, registry |
+
+### Phase 3 coverage
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_python_analyzer.py` | Real Ruff execution (clean, findings, syntax error) + missing tool, malformed JSON, timeout |
+| `tests/test_cpp_analyzer.py` | Mocked clang-tidy (clean, warnings/errors/notes, missing tool, malformed output, timeout) |
+| `tests/test_java_analyzer.py` | Mocked PMD (class filename, clean, violations, missing tool, malformed JSON, timeout) |
+| `tests/test_javascript_analyzer.py` | Real ESLint execution (clean, eval/undef, syntax error) + mocked missing tool, malformed JSON, timeout |

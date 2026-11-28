@@ -153,3 +153,45 @@ None (uses existing Phase 1 dependencies).
 ### Test/build results
 
 - Backend `pytest`: 66 passed in 1.95s (7 health + 19 schema + 23 language detection + 17 analyzer/registry tests)
+
+---
+
+## Phase 3 — Static Analysis
+
+**Date:** 2026-11-28
+**Status:** Complete
+
+### Scope
+
+- Implement `PythonAnalyzer` (`backend/app/analyzers/python_analyzer.py`) using Ruff (`--output-format json`).
+- Implement `CppAnalyzer` (`backend/app/analyzers/cpp_analyzer.py`) using clang-tidy.
+- Implement `JavaAnalyzer` (`backend/app/analyzers/java_analyzer.py`) using PMD (`-f json`).
+- Implement `JavaScriptAnalyzer` (`backend/app/analyzers/javascript_analyzer.py`) using ESLint (`--format json`) with an isolated flat config in the temporary directory.
+- Register all 4 analyzers in `backend/app/analyzers/__init__.py`.
+- Write independent unit/integration tests for each analyzer covering clean code, findings, syntax errors, missing tools, malformed output, and timeouts.
+
+### Files created/modified
+
+- `backend/app/analyzers/python_analyzer.py`
+- `backend/app/analyzers/cpp_analyzer.py`
+- `backend/app/analyzers/java_analyzer.py`
+- `backend/app/analyzers/javascript_analyzer.py`
+- `backend/app/analyzers/__init__.py`
+- `backend/requirements.txt` (added `ruff==0.8.4`)
+- `backend/tests/test_python_analyzer.py`
+- `backend/tests/test_cpp_analyzer.py`
+- `backend/tests/test_java_analyzer.py`
+- `backend/tests/test_javascript_analyzer.py`
+
+### Dependencies added
+
+- `ruff==0.8.4` (installed in `backend/venv`)
+
+### Security considerations
+
+- All analyzers inherit `BaseAnalyzer`'s `shell=False`, `TemporaryDirectory` isolation, `ANALYZER_TIMEOUT_SECONDS`, and `MAX_ANALYZER_OUTPUT_BYTES`.
+- Submitted code is never executed; ESLint runs with a self-contained flat config inside the temp directory.
+
+### Known limitations
+
+- `ruff` (v0.8.4) and `eslint` (v9.39.5 via `frontend/node_modules/.bin`) are installed and tested live; `clang-tidy` and `pmd` are not installed on the local machine, so their tests use mocked subprocess outputs and real missing-tool fallback behavior.
