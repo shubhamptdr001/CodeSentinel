@@ -1,0 +1,47 @@
+# Testing Strategy — CodeSentinel
+
+> Phase 1 baseline. Update as tests are added.
+
+## Backend (pytest)
+
+- **Framework:** pytest 8.3.4
+- **HTTP client:** httpx via `fastapi.testclient.TestClient`
+- **Config:** `backend/pytest.ini`
+- **Test root:** `backend/tests/`
+
+### Phase 1 coverage
+
+| Test file | What it covers |
+|---|---|
+| `tests/test_health.py` | GET /api/v1/health: status 200, body fields, content-type |
+
+### Rules
+
+- Tests must actually execute and produce a result — never claim pass without running.
+- No live Gemini API calls in automated tests — use deterministic mocks.
+- No hardcoded review results.
+- Each phase adds tests before its feature is considered done.
+
+## Frontend (vitest + RTL)
+
+- **Framework:** vitest 2.x
+- **Component testing:** @testing-library/react 16.x + @testing-library/jest-dom
+- **Environment:** jsdom (via vite.config.ts test.environment)
+- **Setup:** `frontend/src/test/setup.ts`
+- **Test files:** `*.test.tsx` co-located in `src/test/`
+
+### Phase 1 coverage
+
+| Test file | What it covers |
+|---|---|
+| `src/test/App.test.tsx` | Header render, loading state, success state, error state |
+
+### Rules
+
+- API module is mocked in all component tests.
+- No real HTTP calls from frontend tests.
+- All mocked responses use the same schema as the real API.
+
+## Benchmark dataset (Phase 7)
+
+A benchmark dataset with known findings per language will be created in Phase 7 to evaluate precision, recall, false positives, and line accuracy.
