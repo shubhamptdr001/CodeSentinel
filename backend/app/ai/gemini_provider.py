@@ -105,9 +105,12 @@ class GeminiAIProvider(BaseAIProvider):
             raise
         except Exception as exc:  # noqa: BLE001
             # Never log or expose API keys in error messages
-            logger.error("Gemini API error (%s)", type(exc).__name__)
+            err_name = type(exc).__name__
+            status_code = getattr(exc, "code", None)
+            logger.error("Gemini API error (%s, code=%s)", err_name, status_code)
+            detail = f"{err_name} ({status_code})" if status_code else err_name
             raise AIProviderError(
-                f"Gemini API request failed: {type(exc).__name__}"
+                f"Gemini API request failed: {detail}"
             ) from exc
         finally:
             executor.shutdown(wait=False)
