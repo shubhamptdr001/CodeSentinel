@@ -76,7 +76,10 @@ class GeminiAIProvider(BaseAIProvider):
 
     def _invoke_model(self, prompt: str) -> str:
         """Call Gemini with low-variance settings and enforce AI timeout."""
-        client = genai.Client(api_key=self._api_key)
+        client = genai.Client(
+            api_key=self._api_key,
+            http_options=types.HttpOptions(timeout=self._timeout * 1000),
+        )
         config = types.GenerateContentConfig(
             system_instruction=SYSTEM_INSTRUCTION,
             temperature=0.1,
